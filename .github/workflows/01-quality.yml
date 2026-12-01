@@ -1,0 +1,56 @@
+name: Quality CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements-dev.txt
+          echo "Commit: $GITHUB_SHA"
+          python --version
+          ruff --version
+          pytest --version
+
+      - name: "Lint: ruff check (ошибки и подозрительный код)"
+        run: ruff check . --output-format=full
+
+      - name: "Format: ruff format --check (единый стиль)"
+        run: ruff format --check --diff .
+
+      - name: "Tests: pytest + coverage >= 85%"
+        run: >
+          pytest -v
+          --cov=weather --cov-report=term-missing --cov-report=xml
+          --cov-fail-under=85
+          --junitxml=test-results.xml
+
+      - name: "Smoke: запуск приложения на сохранённых данных"
+        run: |
+          python -m weather --sample data/sample_responses.json --out smoke-output
+          for f in index.html weather.csv stats.json temperature.png precipitation.png summary.md; do
+            test -s "smoke-output/$f" || { echo "::error::Нет файла $f"; exit 1; }
+            echo "OK: $f"
+          done
+          python -c "import json; d = json.load(open('smoke-output/stats.json', encoding='utf-8')); assert not d['errors'], d['errors']; print('Городов в отчёте:', len(d['cities']))"
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-reports
+          path: |
+            test-results.xml
+            coverage.xml
