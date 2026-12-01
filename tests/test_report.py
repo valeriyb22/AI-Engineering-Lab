@@ -30,9 +30,19 @@ def test_build_report_creates_files(tmp_path, rows):
 
 
 def test_html_escapes_city_name():
-    stats = [{"city": "<b>X</b>", "avg_temp": 1, "max_temp": 2, "min_temp": 0,
-              "total_precipitation": None, "rainy_days": 0, "max_wind": 3,
-              "warmest_day": "d", "coldest_day": "d"}]
+    stats = [
+        {
+            "city": "<b>X</b>",
+            "avg_temp": 1,
+            "max_temp": 2,
+            "min_temp": 0,
+            "total_precipitation": None,
+            "rainy_days": 0,
+            "max_wind": 3,
+            "warmest_day": "d",
+            "coldest_day": "d",
+        }
+    ]
     page = render_html(stats, "p", "now")
     assert "&lt;b&gt;X&lt;/b&gt;" in page
     assert "<b>X</b>" not in page

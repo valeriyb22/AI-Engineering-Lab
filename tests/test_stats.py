@@ -21,10 +21,8 @@ def test_city_stats(rows):
 
 def test_missing_values_are_skipped():
     rows = [
-        {"date": "d1", "temp_max": None, "temp_min": None, "precipitation": None,
-         "wind_max": None},
-        {"date": "d2", "temp_max": 10.0, "temp_min": 0.0, "precipitation": 0.2,
-         "wind_max": 5.0},
+        {"date": "d1", "temp_max": None, "temp_min": None, "precipitation": None, "wind_max": None},
+        {"date": "d2", "temp_max": 10.0, "temp_min": 0.0, "precipitation": 0.2, "wind_max": 5.0},
     ]
     s = city_stats("X", rows)
     assert s["avg_temp"] == 5.0
@@ -33,8 +31,9 @@ def test_missing_values_are_skipped():
 
 
 def test_all_missing():
-    rows = [{"date": "d1", "temp_max": None, "temp_min": None, "precipitation": None,
-             "wind_max": None}]
+    rows = [
+        {"date": "d1", "temp_max": None, "temp_min": None, "precipitation": None, "wind_max": None}
+    ]
     s = city_stats("X", rows)
     assert s["avg_temp"] is None
     assert s["total_precipitation"] is None

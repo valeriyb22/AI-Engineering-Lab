@@ -29,10 +29,28 @@ def response():
 @pytest.fixture
 def rows():
     return [
-        {"city": "A", "date": "2026-11-28", "temp_max": -2.0, "temp_min": -8.0,
-         "precipitation": 0.0, "wind_max": 10.1},
-        {"city": "A", "date": "2026-11-29", "temp_max": 1.0, "temp_min": -3.0,
-         "precipitation": 2.5, "wind_max": 18.4},
-        {"city": "B", "date": "2026-11-28", "temp_max": 12.0, "temp_min": 6.0,
-         "precipitation": 5.0, "wind_max": 20.0},
+        {
+            "city": "A",
+            "date": "2026-11-28",
+            "temp_max": -2.0,
+            "temp_min": -8.0,
+            "precipitation": 0.0,
+            "wind_max": 10.1,
+        },
+        {
+            "city": "A",
+            "date": "2026-11-29",
+            "temp_max": 1.0,
+            "temp_min": -3.0,
+            "precipitation": 2.5,
+            "wind_max": 18.4,
+        },
+        {
+            "city": "B",
+            "date": "2026-11-28",
+            "temp_max": 12.0,
+            "temp_min": 6.0,
+            "precipitation": 5.0,
+            "wind_max": 20.0,
+        },
     ]
