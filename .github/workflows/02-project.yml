@@ -1,0 +1,78 @@
+name: Project CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      past_days:
+        description: "Сколько прошедших дней собрать (0-92)"
+        default: "7"
+      forecast_days:
+        description: "Сколько дней прогноза (1-16)"
+        default: "3"
+  schedule:
+    - cron: "0 3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "weather/**"
+      - "cities.json"
+      - ".github/workflows/02-project.yml"
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Collect weather and build report
+        env:
+          PAST_DAYS: ${{ inputs.past_days || '7' }}
+          FORECAST_DAYS: ${{ inputs.forecast_days || '3' }}
+        run: |
+          python -m weather --past-days "$PAST_DAYS" --forecast-days "$FORECAST_DAYS" --out output
+          ls -la output
+
+      - name: Add stats to job summary
+        run: |
+          cat output/summary.md >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Отчёт: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: weather-report
+          path: output/
+          retention-days: 30
+
+      - name: Upload pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: output/
+
+  deploy:
+    needs: collect
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
